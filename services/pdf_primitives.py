@@ -72,10 +72,9 @@ def draw_checkmark(page: pymupdf.Page, target_point: pymupdf.Point) -> None:
 
 def insert_image_box(
     page: pymupdf.Page,
-    raw_image_bytes: bytes,
+    image_bytes: bytes,
     top_left: PointTuple,
     bottom_right: PointTuple,
-    photo_options: PhotoOptions,
 ) -> None:
     x0, y0 = top_left
     x1, y1 = bottom_right
@@ -83,8 +82,21 @@ def insert_image_box(
         return
 
     rect = pymupdf.Rect(x0, y0, x1, y1)
+    page.insert_image(rect, stream=image_bytes)
+
+
+def prepare_image_box_bytes(
+    raw_image_bytes: bytes,
+    top_left: PointTuple,
+    bottom_right: PointTuple,
+    photo_options: PhotoOptions,
+) -> bytes | None:
+    x0, y0 = top_left
+    x1, y1 = bottom_right
+    if None in (x0, y0, x1, y1):
+        return None
+
+    rect = pymupdf.Rect(x0, y0, x1, y1)
     target_w = max(1, int(rect.width * IMAGE_RENDER_SCALE))
     target_h = max(1, int(rect.height * IMAGE_RENDER_SCALE))
-
-    png_bytes = prepare_photo_bytes(raw_image_bytes, target_w, target_h, photo_options)
-    page.insert_image(rect, stream=png_bytes)
+    return prepare_photo_bytes(raw_image_bytes, target_w, target_h, photo_options)

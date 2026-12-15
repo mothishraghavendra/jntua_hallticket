@@ -244,6 +244,12 @@
       border-color: var(--pewter);
     }
 
+    @media (min-width: 640px) {
+      #subjectsGrid > .subject-row {
+        order: var(--subject-grid-order);
+      }
+    }
+
     /* View Transitions */
     .view-section {
       transition: opacity var(--transition-speed) ease;

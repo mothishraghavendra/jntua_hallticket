@@ -13,6 +13,7 @@ from services.pdf_primitives import (
     format_subject_name,
     insert_hall_ticket_chars,
     insert_image_box,
+    prepare_image_box_bytes,
     insert_text,
 )
 
@@ -78,7 +79,7 @@ def fill_page_2(page: pymupdf.Page, payload: HallTicketPayload) -> None:
 def _fill_page_3_block(
     page: pymupdf.Page,
     payload: HallTicketPayload,
-    raw_image_bytes: bytes | None,
+    prepared_image_bytes: bytes | None,
     coords: HallTicketBlockCoordinates,
 ) -> None:
     insert_hall_ticket_chars(page, payload.student.hall_ticket, coords.HALL_TICKET, fontsize=12)
@@ -93,13 +94,12 @@ def _fill_page_3_block(
         point = coords.SUBJECTS[subject.number - 1]
         insert_text(page, format_subject_name(subject.name), point, fontsize=10)
 
-    if raw_image_bytes is not None:
+    if prepared_image_bytes is not None:
         insert_image_box(
             page,
-            raw_image_bytes,
+            prepared_image_bytes,
             coords.PHOTO_TOP_LEFT,
             coords.PHOTO_BOTTOM_RIGHT,
-            payload.photo_options,
         )
 
 
@@ -108,8 +108,17 @@ def fill_page_3(
     payload: HallTicketPayload,
     raw_image_bytes: bytes | None,
 ) -> None:
-    _fill_page_3_block(page, payload, raw_image_bytes, PAGE_3_DUPLICATE_COORDS)
-    _fill_page_3_block(page, payload, raw_image_bytes, PAGE_3_ORIGINAL_COORDS)
+    prepared_image_bytes = None
+    if raw_image_bytes is not None:
+        prepared_image_bytes = prepare_image_box_bytes(
+            raw_image_bytes,
+            PAGE_3_DUPLICATE_COORDS.PHOTO_TOP_LEFT,
+            PAGE_3_DUPLICATE_COORDS.PHOTO_BOTTOM_RIGHT,
+            payload.photo_options,
+        )
+
+    _fill_page_3_block(page, payload, prepared_image_bytes, PAGE_3_DUPLICATE_COORDS)
+    _fill_page_3_block(page, payload, prepared_image_bytes, PAGE_3_ORIGINAL_COORDS)
 
 
 def fill_page_4(page: pymupdf.Page, payload: HallTicketPayload) -> None:

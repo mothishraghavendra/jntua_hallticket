@@ -1,8 +1,14 @@
  (function () {
+  const DRAFT_KEY = 'hallticket_draft_v1';
+  let saveTimer;
+
       // State
       let photoPreference = null; // null | 'yes' | 'no'
       let uploadedPhotoDataUrl = null;
       let generatedPdfUrl = null;
+      let subjectObserver = null;
+      let generationController = null;
+      const subjectRowsByNumber = new Map();
 
       // Elements
       const formView = document.getElementById('formView');
@@ -10,6 +16,7 @@
       const hallTicketForm = document.getElementById('hallTicketForm');
       const validationBox = document.getElementById('validationBox');
       const validationText = document.getElementById('validationText');
+      const draftStatus = document.getElementById('draftStatus');
 
       const branchSelect = document.getElementById('branchSelect');
       const yearSelect = document.getElementById('yearSelect');
@@ -21,6 +28,7 @@
       const hallTicketNumberInput = document.getElementById('hallTicketInput');
       const examTypeValue = document.getElementById('examTypeValue');
       const genderValue = document.getElementById('genderValue');
+      const photoPreferenceValue = document.getElementById('photoPreferenceValue');
 
       const subjectsGrid = document.getElementById('subjectsGrid');
       const photoYesBtn = document.getElementById('photoYesBtn');
@@ -36,10 +44,22 @@
       const ticketPdfPreview = document.getElementById('ticketPdfPreview');
       const resetFormBtn = document.getElementById('resetFormBtn');
 
+      function setSubjectGridOrder(row, number) {
+        const visualOrder = [1, 5, 2, 6, 3, 7, 4, 8, 9, 10, 11, 12];
+        row.style.setProperty('--subject-grid-order', visualOrder.indexOf(number) + 1);
+      }
+
       // The PDF template has twelve subject positions.
       for (let i = 1; i <= 12; i++) {
         const wrapper = document.createElement('div');
-        wrapper.className = 'flex items-center gap-3';
+        wrapper.className = 'subject-row flex items-center gap-3';
+        wrapper.dataset.subjectNumber = i;
+        setSubjectGridOrder(wrapper, i);
+
+        const numberInput = document.createElement('input');
+        numberInput.type = 'hidden';
+        numberInput.value = i;
+        numberInput.dataset.subjectField = 'number';
 
         const numBadge = document.createElement('span');
         numBadge.className = 'w-6 text-right text-[13px] font-medium text-[#5C5E62] shrink-0';
@@ -52,10 +72,126 @@
         input.className = 'tesla-input';
         input.placeholder = `Subject ${i} name`;
         input.autocomplete = 'off';
+        input.dataset.subjectField = 'name';
 
-        wrapper.appendChild(numBadge);
-        wrapper.appendChild(input);
+        wrapper.append(numberInput, numBadge, input);
+        subjectRowsByNumber.set(i, { numberInput, nameInput: input });
         subjectsGrid.appendChild(wrapper);
+      }
+
+      function addSubjectRow(number, name = '') {
+        const wrapper = document.createElement('div');
+        wrapper.className = 'subject-row flex items-center gap-3';
+        wrapper.dataset.subjectNumber = number;
+        setSubjectGridOrder(wrapper, number);
+
+        const numberInput = document.createElement('input');
+        numberInput.type = 'hidden';
+        numberInput.value = number;
+        numberInput.dataset.subjectField = 'number';
+
+        const numBadge = document.createElement('span');
+        numBadge.className = 'w-6 text-right text-[13px] font-medium text-[#5C5E62] shrink-0';
+        numBadge.textContent = number < 10 ? `0${number}` : `${number}`;
+
+        const input = document.createElement('input');
+        input.type = 'text';
+        input.id = `subject_${number}`;
+        input.name = `subject_${number}`;
+        input.className = 'tesla-input';
+        input.placeholder = `Subject ${number} name`;
+        input.autocomplete = 'off';
+        input.value = name;
+        input.dataset.subjectField = 'name';
+
+        wrapper.append(numberInput, numBadge, input);
+        subjectRowsByNumber.set(number, { numberInput, nameInput: input });
+        subjectsGrid.appendChild(wrapper);
+      }
+
+      function buildDefaultSubjectRows() {
+        subjectsGrid.replaceChildren();
+        subjectRowsByNumber.clear();
+        for (let number = 1; number <= 12; number++) {
+          addSubjectRow(number);
+        }
+      }
+
+      const draftFieldElements = [...hallTicketForm.querySelectorAll('input, select, textarea')]
+        .filter((element) => element.type !== 'file' && !element.dataset.subjectField && (element.name || element.id));
+
+      function saveDraft() {
+        clearTimeout(saveTimer);
+        saveTimer = setTimeout(() => {
+          const fields = {};
+          draftFieldElements.forEach((element) => {
+            const key = element.name || element.id;
+            if (element.type === 'radio') {
+              if (element.checked) fields[key] = element.value;
+            } else if (element.type === 'checkbox') {
+              fields[key] = element.checked;
+            } else {
+              fields[key] = element.value;
+            }
+          });
+
+          const subjects = [...subjectRowsByNumber.values()].map((row, index) => ({
+            number: Number(row.numberInput.value) || index + 1,
+            name: row.nameInput.value || ''
+          }));
+
+          try {
+            localStorage.setItem(DRAFT_KEY, JSON.stringify({ fields, subjects }));
+          } catch (error) {
+            console.warn('Unable to save hall ticket draft.', error);
+          }
+        }, 200);
+      }
+
+      function restoreDraft() {
+        let saved;
+        try {
+          saved = JSON.parse(localStorage.getItem(DRAFT_KEY) || 'null');
+        } catch (error) {
+          console.warn('Unable to read hall ticket draft.', error);
+          return;
+        }
+        if (!saved) return;
+
+        Object.entries(saved.fields || {}).forEach(([key, value]) => {
+          const radios = hallTicketForm.querySelectorAll(`input[type="radio"][name="${CSS.escape(key)}"]`);
+          if (radios.length) {
+            radios.forEach((radio) => { radio.checked = radio.value === value; });
+            return;
+          }
+
+          const element = hallTicketForm.querySelector(`[name="${CSS.escape(key)}"], #${CSS.escape(key)}`);
+          if (!element || element.type === 'file') return;
+          if (element.type === 'checkbox') element.checked = Boolean(value);
+          else element.value = value;
+        });
+
+        if (Array.isArray(saved.subjects)) {
+          subjectsGrid.replaceChildren();
+          subjectRowsByNumber.clear();
+          saved.subjects.forEach((subject, index) => {
+            const number = Number(subject.number) || index + 1;
+            addSubjectRow(number, subject.name || '');
+          });
+        }
+
+        photoPreference = photoPreferenceValue.value || null;
+        photoYesBtn.classList.toggle('is-selected', photoPreference === 'yes');
+        photoNoBtn.classList.toggle('is-selected', photoPreference === 'no');
+        photoUploadContainer.classList.toggle('hidden', photoPreference !== 'yes');
+        document.querySelectorAll('#examTypeGroup button').forEach((button) => {
+          button.classList.toggle('is-selected', button.dataset.examType === examTypeValue.value);
+        });
+        document.querySelectorAll('#genderGroup button').forEach((button) => {
+          button.classList.toggle('is-selected', button.dataset.gender === genderValue.value);
+        });
+        updateGenerateButtonState();
+        draftStatus.classList.remove('hidden');
       }
 
       // Helper: Show/Hide inline feedback message
@@ -70,6 +206,12 @@
         validationText.textContent = '';
       }
 
+      function releaseGeneratedPdfUrl() {
+        if (!generatedPdfUrl) return;
+        URL.revokeObjectURL(generatedPdfUrl);
+        generatedPdfUrl = null;
+      }
+
       // 2. Segmented Selection Handlers (Exam Type & Gender)
       document.querySelectorAll('#examTypeGroup button').forEach((btn) => {
         btn.addEventListener('click', () => {
@@ -77,6 +219,7 @@
           btn.classList.add('is-selected');
           examTypeValue.value = btn.getAttribute('data-exam-type');
           clearFeedback();
+          saveDraft();
         });
       });
 
@@ -86,6 +229,7 @@
           btn.classList.add('is-selected');
           genderValue.value = btn.getAttribute('data-gender');
           clearFeedback();
+          saveDraft();
         });
       });
 
@@ -102,20 +246,24 @@
 
       photoYesBtn.addEventListener('click', () => {
         photoPreference = 'yes';
+        photoPreferenceValue.value = 'yes';
         photoYesBtn.classList.add('is-selected');
         photoNoBtn.classList.remove('is-selected');
         photoUploadContainer.classList.remove('hidden');
         clearFeedback();
         updateGenerateButtonState();
+        saveDraft();
       });
 
       photoNoBtn.addEventListener('click', () => {
         photoPreference = 'no';
+        photoPreferenceValue.value = 'no';
         photoNoBtn.classList.add('is-selected');
         photoYesBtn.classList.remove('is-selected');
         photoUploadContainer.classList.add('hidden');
         clearFeedback();
         updateGenerateButtonState();
+        saveDraft();
       });
 
       // Handle File Upload & Image Preview
@@ -156,6 +304,7 @@
       // 4. Generate the PDF from the backend and preview those exact bytes.
       hallTicketForm.addEventListener('submit', async (e) => {
         e.preventDefault();
+        if (generationController) return;
         clearFeedback();
 
         const branch = branchSelect.value;
@@ -215,10 +364,13 @@
 
         generateBtn.disabled = true;
         generateBtn.textContent = 'Generating PDF...';
+        const controller = new AbortController();
+        generationController = controller;
         try {
           const response = await fetch('/api/v1/hallticket/generate', {
             method: 'POST',
-            body: formData
+            body: formData,
+            signal: controller.signal
           });
           if (!response.ok) {
             const errorPayload = await response.json();
@@ -233,17 +385,22 @@
           if (!pdfBlob.type.includes('application/pdf')) {
             throw new Error('The server response was not a PDF.');
           }
-          if (generatedPdfUrl) URL.revokeObjectURL(generatedPdfUrl);
+          releaseGeneratedPdfUrl();
           generatedPdfUrl = URL.createObjectURL(pdfBlob);
           ticketPdfPreview.src = generatedPdfUrl;
           formView.classList.add('hidden');
           ticketView.classList.remove('hidden');
           window.scrollTo({ top: 0, behavior: 'smooth' });
         } catch (error) {
-          showFeedback(error.message || 'PDF generation failed. Please try again.');
+          if (error.name !== 'AbortError') {
+            showFeedback(error.message || 'PDF generation failed. Please try again.');
+          }
         } finally {
-          generateBtn.textContent = 'Generate Hall Ticket';
-          updateGenerateButtonState();
+          if (generationController === controller) {
+            generationController = null;
+            generateBtn.textContent = 'Generate Hall Ticket';
+            updateGenerateButtonState();
+          }
         }
       });
 
@@ -251,6 +408,8 @@
       editDetailsBtn.addEventListener('click', () => {
         ticketView.classList.add('hidden');
         formView.classList.remove('hidden');
+        ticketPdfPreview.removeAttribute('src');
+        releaseGeneratedPdfUrl();
         window.scrollTo({ top: 0, behavior: 'smooth' });
       });
 
@@ -260,16 +419,23 @@
 
       // Reset Form Handler
       resetFormBtn.addEventListener('click', () => {
+        if (!window.confirm('Clear all saved details and reset the form?')) return;
+
+        if (generationController) {
+          generationController.abort();
+          generationController = null;
+        }
+        if (subjectObserver) subjectObserver.disconnect();
+        clearTimeout(saveTimer);
+        localStorage.removeItem(DRAFT_KEY);
         clearFeedback();
         hallTicketForm.reset();
         examTypeValue.value = '';
         genderValue.value = '';
         photoPreference = null;
         uploadedPhotoDataUrl = null;
-        if (generatedPdfUrl) {
-          URL.revokeObjectURL(generatedPdfUrl);
-          generatedPdfUrl = null;
-        }
+        draftStatus.classList.add('hidden');
+        releaseGeneratedPdfUrl();
         ticketPdfPreview.removeAttribute('src');
 
         document.querySelectorAll('#examTypeGroup button, #genderGroup button').forEach((b) => {
@@ -281,10 +447,44 @@
         photoUploadContainer.classList.add('hidden');
         photoPreviewWrapper.classList.add('hidden');
         photoPreviewImg.removeAttribute('src');
+        photoFileInput.value = '';
         generateBtn.disabled = true;
+        buildDefaultSubjectRows();
 
         ticketView.classList.add('hidden');
         formView.classList.remove('hidden');
         window.scrollTo({ top: 0, behavior: 'smooth' });
+        if (subjectObserver) {
+          subjectObserver.observe(subjectsGrid, { childList: true });
+        }
+      });
+
+      document.addEventListener('DOMContentLoaded', () => {
+        restoreDraft();
+        const saveFormChange = (event) => {
+          if (event.target.type !== 'file' && event.target.matches('input, select, textarea')) {
+            saveDraft();
+          }
+        };
+        hallTicketForm.addEventListener('input', saveFormChange);
+        hallTicketForm.addEventListener('change', saveFormChange);
+        subjectsGrid.addEventListener('subject-add', saveDraft);
+        subjectsGrid.addEventListener('subject-remove', saveDraft);
+        subjectObserver = new MutationObserver(() => {
+          subjectRowsByNumber.clear();
+          subjectsGrid.querySelectorAll('.subject-row').forEach((row, index) => {
+            subjectRowsByNumber.set(Number(row.dataset.subjectNumber) || index + 1, {
+              numberInput: row.querySelector('[data-subject-field="number"]'),
+              nameInput: row.querySelector('[data-subject-field="name"]')
+            });
+          });
+          saveDraft();
+        });
+        subjectObserver.observe(subjectsGrid, { childList: true });
+      });
+
+      window.addEventListener('pagehide', () => {
+        if (generationController) generationController.abort();
+        releaseGeneratedPdfUrl();
       });
     })();

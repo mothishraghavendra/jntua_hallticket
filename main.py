@@ -16,8 +16,6 @@ app.include_router(generation_router)
 
 # Serve style.css and functional.js from /static/...
 app.mount("/static", StaticFiles(directory=TEMPLATES_DIR), name="static")
-
-
 @app.get("/", include_in_schema=False)
 def serve_frontend():
     return FileResponse(TEMPLATES_DIR / "index.html")

@@ -38,6 +38,9 @@
       <div id="validationBox" class="feedback-banner mb-8 hidden" role="status" aria-live="polite">
         <span id="validationText"></span>
       </div>
+      <p id="draftStatus" class="hidden mb-6 text-[13px] text-[#5C5E62]" role="status" aria-live="polite">
+        Saved details restored. Re-attach your photograph if you want it on the hall ticket.
+      </p>
 
       <form id="hallTicketForm" novalidate class="space-y-12">
 
@@ -184,6 +187,7 @@
               <button type="button" class="btn-secondary w-full" data-gender="F">F</button>
             </div>
             <input type="hidden" id="genderValue" value="" />
+            <input type="hidden" id="photoPreferenceValue" value="" />
           </div>
         </div>
 
