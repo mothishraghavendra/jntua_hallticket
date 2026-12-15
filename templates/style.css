@@ -246,7 +246,8 @@
 
     @media (min-width: 640px) {
       #subjectsGrid > .subject-row {
-        order: var(--subject-grid-order);
+        grid-row: var(--subject-grid-row);
+        grid-column: var(--subject-grid-column);
       }
     }
 

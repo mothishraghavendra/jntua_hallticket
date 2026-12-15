@@ -44,9 +44,9 @@
       const ticketPdfPreview = document.getElementById('ticketPdfPreview');
       const resetFormBtn = document.getElementById('resetFormBtn');
 
-      function setSubjectGridOrder(row, number) {
-        const visualOrder = [1, 5, 2, 6, 3, 7, 4, 8, 9, 10, 11, 12];
-        row.style.setProperty('--subject-grid-order', visualOrder.indexOf(number) + 1);
+      function setSubjectGridPosition(row, number) {
+        row.style.setProperty('--subject-grid-row', (number - 1) % 6 + 1);
+        row.style.setProperty('--subject-grid-column', Math.floor((number - 1) / 6) + 1);
       }
 
       // The PDF template has twelve subject positions.
@@ -54,7 +54,7 @@
         const wrapper = document.createElement('div');
         wrapper.className = 'subject-row flex items-center gap-3';
         wrapper.dataset.subjectNumber = i;
-        setSubjectGridOrder(wrapper, i);
+        setSubjectGridPosition(wrapper, i);
 
         const numberInput = document.createElement('input');
         numberInput.type = 'hidden';
@@ -83,7 +83,7 @@
         const wrapper = document.createElement('div');
         wrapper.className = 'subject-row flex items-center gap-3';
         wrapper.dataset.subjectNumber = number;
-        setSubjectGridOrder(wrapper, number);
+        setSubjectGridPosition(wrapper, number);
 
         const numberInput = document.createElement('input');
         numberInput.type = 'hidden';
