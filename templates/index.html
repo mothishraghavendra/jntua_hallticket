@@ -1,0 +1,379 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Examination — Hall Ticket Generator</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="/static/style.css" />
+</head>
+<body>
+
+  <!-- Frosted Glass Minimal Sticky Header -->
+  <header class="tesla-header no-print">
+    <div class="max-w-[1383px] mx-auto h-full px-6 md:px-12 flex items-center justify-between">
+      <div class="wordmark">EXAMINATION</div>
+      <div class="flex items-center gap-6">
+        <button type="button" id="resetFormBtn" class="tesla-link">Reset</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content Container -->
+  <main class="max-w-[840px] mx-auto px-6 py-10 md:py-16 print-container">
+
+    <!-- FORM VIEW -->
+    <section id="formView" class="view-section">
+      <!-- Hero Title Block -->
+      <div class="text-center mb-12 md:mb-16">
+        <h1 class="display-title text-[28px] md:text-[40px] leading-[36px] md:leading-[48px] mb-2">
+          Hall Ticket Form
+        </h1>
+        <p class="text-[14px] text-[#5C5E62]">
+          Enter candidate credentials and subject details to issue your examination admit card.
+        </p>
+      </div>
+
+      <!-- Inline Validation Message Box (Zero alert() usage) -->
+      <div id="validationBox" class="feedback-banner mb-8 hidden" role="status" aria-live="polite">
+        <span id="validationText"></span>
+      </div>
+
+      <form id="hallTicketForm" novalidate class="space-y-12">
+
+        <!-- Section 1: Academic Program & Session -->
+        <div class="space-y-6">
+          <div class="pb-2 border-b border-[#EEEEEE]">
+            <h2 class="text-[17px] font-medium text-[#171A20]">Academic Details</h2>
+          </div>
+
+          <!-- Branch Selection -->
+          <div>
+            <label for="branchSelect" class="tesla-label">Branch</label>
+            <div class="select-wrapper">
+              <select id="branchSelect" class="tesla-select" required>
+                <option value="" disabled selected>Select Engineering Branch</option>
+                <option value="COMPUTER SCIENCE AND ENGINEERING">COMPUTER SCIENCE AND ENGINEERING</option>
+                <option value="ELECTRICAL AND ELECTRONICS ENGINEERING">ELECTRICAL AND ELECTRONICS ENGINEERING</option>
+                <option value="ELECTRONICS AND COMMUNICATION ENGINEERING">ELECTRONICS AND COMMUNICATION ENGINEERING</option>
+                <option value="MECHANICAL ENGINEERING">MECHANICAL ENGINEERING</option>
+                <option value="CIVIL ENGINEERING">CIVIL ENGINEERING</option>
+                <option value="INFORMATION TECHNOLOGY">INFORMATION TECHNOLOGY</option>
+                <option value="ARTIFICIAL INTELLIGENCE AND MACHINE LEARNING">ARTIFICIAL INTELLIGENCE AND MACHINE LEARNING</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- Year, Semester, Regulation, Exam Date Grid -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-6">
+            <!-- Year (Roman Numerals) -->
+            <div>
+              <label for="yearSelect" class="tesla-label">Year</label>
+              <div class="select-wrapper">
+                <select id="yearSelect" class="tesla-select" required>
+                  <option value="" disabled selected>Select Year</option>
+                  <option value="I">I</option>
+                  <option value="II">II</option>
+                  <option value="III">III</option>
+                  <option value="IV">IV</option>
+                </select>
+              </div>
+            </div>
+
+            <!-- Semester (Roman Numerals) -->
+            <div>
+              <label for="semesterSelect" class="tesla-label">Semester</label>
+              <div class="select-wrapper">
+                <select id="semesterSelect" class="tesla-select" required>
+                  <option value="" disabled selected>Select Semester</option>
+                  <option value="I">I</option>
+                  <option value="II">II</option>
+                </select>
+              </div>
+            </div>
+
+            <!-- Regulation -->
+            <div>
+              <label for="regulationSelect" class="tesla-label">Regulation</label>
+              <div class="select-wrapper">
+                <select id="regulationSelect" class="tesla-select" required>
+                  <option value="" disabled selected>Select Regulation</option>
+                  <option value="R20">R20</option>
+                  <option value="R23">R23</option>
+                  <option value="R26">R26</option>
+                </select>
+              </div>
+            </div>
+
+            <!-- Month and Year of Examination -->
+            <div>
+              <label for="examMonthInput" class="tesla-label">Month and Year of Examination</label>
+              <input
+                type="month"
+                id="examMonthInput"
+                class="tesla-input"
+                required
+              />
+            </div>
+          </div>
+
+          <!-- Examination Type -->
+          <div>
+            <label class="tesla-label">Examination Type</label>
+            <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-3" id="examTypeGroup">
+              <button type="button" class="btn-secondary w-full" data-exam-type="Regular">Regular</button>
+              <button type="button" class="btn-secondary w-full" data-exam-type="Supplementary">Supplementary</button>
+              <button type="button" class="btn-secondary w-full" data-exam-type="Regular (Honours)">Regular (Honours)</button>
+              <button type="button" class="btn-secondary w-full" data-exam-type="Supply (Honours)">Supply (Honours)</button>
+            </div>
+            <input type="hidden" id="examTypeValue" value="" />
+          </div>
+        </div>
+
+        <!-- Section 2: Candidate Information -->
+        <div class="space-y-6">
+          <div class="pb-2 border-b border-[#EEEEEE]">
+            <h2 class="text-[17px] font-medium text-[#171A20]">Candidate Information</h2>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-6">
+            <!-- Student Name -->
+            <div>
+              <label for="studentNameInput" class="tesla-label">Student Name</label>
+              <input
+                type="text"
+                id="studentNameInput"
+                class="tesla-input"
+                placeholder="Enter full name"
+                autocomplete="off"
+                required
+              />
+            </div>
+
+            <!-- Father's Name -->
+            <div>
+              <label for="fatherNameInput" class="tesla-label">Father's Name</label>
+              <input
+                type="text"
+                id="fatherNameInput"
+                class="tesla-input"
+                placeholder="Enter father's full name"
+                autocomplete="off"
+                required
+              />
+            </div>
+            <div>
+              <label for="hallTicketInput" class="tesla-label">Hall Ticket Number</label>
+              <input
+                type="text"
+                id="hallTicketInput"
+                class="tesla-input"
+                placeholder="Enter hall ticket number"
+                maxlength="10"
+                autocomplete="off"
+                required
+              />
+            </div>
+          </div>
+
+          <!-- Gender Selection (M / F) -->
+          <div class="max-w-[260px]">
+            <label class="tesla-label">Gender</label>
+            <div class="grid grid-cols-2 gap-3" id="genderGroup">
+              <button type="button" class="btn-secondary w-full" data-gender="M">M</button>
+              <button type="button" class="btn-secondary w-full" data-gender="F">F</button>
+            </div>
+            <input type="hidden" id="genderValue" value="" />
+          </div>
+        </div>
+
+        <!-- Section 3: Subjects (7 Fields) -->
+        <div class="space-y-6">
+          <div class="flex flex-col sm:flex-row sm:items-baseline sm:justify-between pb-2 border-b border-[#EEEEEE] gap-1">
+            <h2 class="text-[17px] font-medium text-[#171A20]">Examination Subjects</h2>
+            <span class="tesla-sublabel">Enter up to 7 subjects (leave unused fields blank)</span>
+          </div>
+
+          <div id="subjectsGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <!-- 12 Subject inputs injected cleanly via JS -->
+          </div>
+        </div>
+
+        <!-- Section 4: Photograph Option -->
+        <div class="space-y-6">
+          <div class="pb-2 border-b border-[#EEEEEE]">
+            <h2 class="text-[17px] font-medium text-[#171A20]">Photograph Preference</h2>
+          </div>
+
+          <div>
+            <label class="tesla-label">Do you want an image on the Hall Ticket?</label>
+            <div class="flex flex-wrap gap-3 mt-2">
+              <button type="button" id="photoYesBtn" class="btn-secondary w-[140px]">Yes</button>
+              <button type="button" id="photoNoBtn" class="btn-secondary w-[140px]">No</button>
+            </div>
+          </div>
+
+          <!-- Conditional Photo Upload Field -->
+          <div id="photoUploadContainer" class="hidden pt-2">
+            <label for="photoFileInput" class="tesla-label">Upload Candidate Photograph</label>
+            <div class="flex flex-col sm:flex-row items-start sm:items-center gap-6">
+              <label for="photoFileInput" class="upload-zone flex-1 w-full flex flex-col items-center justify-center text-center min-h-[128px]">
+                <span class="text-[14px] font-medium text-[#171A20] mb-1">Select an image file</span>
+                <span class="text-[13px] text-[#5C5E62]">Passport-style portrait (JPG, PNG, WebP)</span>
+                <input
+                  type="file"
+                  id="photoFileInput"
+                  accept="image/png,image/jpeg,image/webp"
+                  class="hidden"
+                />
+              </label>
+
+              <!-- Preview Box -->
+              <div id="photoPreviewWrapper" class="hidden w-[112px] h-[128px] bg-[#F4F4F4] border border-[#D0D1D2] rounded-[4px] overflow-hidden flex items-center justify-center shrink-0">
+                <img id="photoPreviewImg" alt="Candidate preview" class="w-full h-full object-cover" />
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Primary Action Bar -->
+        <div class="pt-6 flex flex-col sm:flex-row items-center justify-center gap-4">
+          <button
+            type="submit"
+            id="generateBtn"
+            class="btn-primary w-full sm:w-[240px]"
+            disabled
+          >
+            Generate Hall Ticket
+          </button>
+        </div>
+
+      </form>
+    </section>
+
+    <!-- HALL TICKET PREVIEW VIEW -->
+    <section id="ticketView" class="view-section hidden">
+      <!-- Top Action Controls (Hidden on Print) -->
+      <div class="no-print flex flex-col sm:flex-row items-center justify-between gap-4 mb-8">
+        <div>
+          <h2 class="text-[20px] font-medium text-[#171A20]">Examination Hall Ticket</h2>
+          <p class="text-[14px] text-[#5C5E62]">Review details below before printing or saving as PDF.</p>
+        </div>
+        <div class="flex items-center gap-3 w-full sm:w-auto">
+          <button type="button" id="editDetailsBtn" class="btn-outline-white flex-1 sm:w-[160px]">
+            Edit Details
+          </button>
+          <button type="button" id="printTicketBtn" class="btn-primary flex-1 sm:w-[180px]">
+            Print Hall Ticket
+          </button>
+        </div>
+      </div>
+
+      <iframe
+        id="ticketPdfPreview"
+        class="w-full h-[80vh] min-h-[640px] border border-[#D0D1D2]"
+        title="Generated hall ticket PDF preview"
+      ></iframe>
+
+      <!-- Legacy HTML ticket preview, retained only for reference -->
+      <div class="ticket-sheet p-6 sm:p-10 hidden">
+        <!-- Ticket Header -->
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between pb-6 mb-6 border-b border-[#D0D1D2] gap-4">
+          <div>
+            <div class="wordmark mb-2">EXAMINATION</div>
+            <h1 class="text-[22px] font-medium text-[#171A20]">End Semester Examination Hall Ticket</h1>
+            <p id="ticketSessionText" class="text-[14px] text-[#5C5E62] mt-1"></p>
+          </div>
+          <div class="text-left sm:text-right">
+            <span class="text-[13px] text-[#5C5E62] block">Hall Ticket Number</span>
+            <span id="ticketRollNumber" class="text-[17px] font-medium text-[#171A20]"></span>
+          </div>
+        </div>
+
+        <!-- Candidate Metadata & Optional Photo -->
+        <div class="flex flex-col-reverse sm:flex-row justify-between gap-6 mb-8">
+          <div class="flex-1 grid grid-cols-1 sm:grid-cols-2 gap-x-8 gap-y-4">
+            <div>
+              <span class="text-[13px] text-[#5C5E62] block">Student Name</span>
+              <span id="ticketStudentName" class="text-[15px] font-medium text-[#171A20]"></span>
+            </div>
+            <div>
+              <span class="text-[13px] text-[#5C5E62] block">Father's Name</span>
+              <span id="ticketFatherName" class="text-[15px] font-medium text-[#171A20]"></span>
+            </div>
+            <div class="sm:col-span-2">
+              <span class="text-[13px] text-[#5C5E62] block">Branch</span>
+              <span id="ticketBranch" class="text-[15px] font-medium text-[#171A20]"></span>
+            </div>
+            <div>
+              <span class="text-[13px] text-[#5C5E62] block">Year &amp; Semester</span>
+              <span id="ticketYearSem" class="text-[15px] font-medium text-[#171A20]"></span>
+            </div>
+            <div>
+              <span class="text-[13px] text-[#5C5E62] block">Regulation</span>
+              <span id="ticketRegulation" class="text-[15px] font-medium text-[#171A20]"></span>
+            </div>
+            <div>
+              <span class="text-[13px] text-[#5C5E62] block">Gender</span>
+              <span id="ticketGender" class="text-[15px] font-medium text-[#171A20]"></span>
+            </div>
+            <div>
+              <span class="text-[13px] text-[#5C5E62] block">Examination Type</span>
+              <span id="ticketExamType" class="text-[15px] font-medium text-[#171A20]"></span>
+            </div>
+          </div>
+
+          <!-- Candidate Photo Frame (Only shown when Yes + Photo selected) -->
+          <div id="ticketPhotoBox" class="hidden shrink-0 self-start">
+            <div class="w-[120px] h-[144px] border border-[#D0D1D2] rounded-[4px] overflow-hidden bg-[#F4F4F4]">
+              <img id="ticketPhotoImg" alt="Candidate Photograph" class="w-full h-full object-cover" />
+            </div>
+            <span class="text-[12px] text-[#5C5E62] block text-center mt-1">Candidate Photo</span>
+          </div>
+        </div>
+
+        <!-- Registered Subjects Table -->
+        <div class="mb-10">
+          <h3 class="text-[15px] font-medium text-[#171A20] mb-3">Registered Subjects</h3>
+          <table class="ticket-table">
+            <thead>
+              <tr>
+                <th class="w-[64px]">S. No.</th>
+                <th>Subject Name</th>
+                <th class="w-[160px]">Date &amp; Session</th>
+                <th class="w-[160px]">Invigilator Signature</th>
+              </tr>
+            </thead>
+            <tbody id="ticketSubjectsBody">
+              <!-- Populated dynamically -->
+            </tbody>
+          </table>
+        </div>
+
+        <!-- Instructions & Signatures -->
+        <div class="pt-4 border-t border-[#EEEEEE] flex flex-col sm:flex-row justify-between items-start sm:items-end gap-8">
+          <div class="text-[12px] text-[#5C5E62] max-w-[440px] space-y-1">
+            <p class="font-medium text-[#171A20]">Instructions to Candidate</p>
+            <p>1. Candidate must present this Hall Ticket along with a valid college identity card.</p>
+            <p>2. Electronic devices, smartwatches, and programmable calculators are prohibited.</p>
+            <p>3. Report to the examination hall at least 20 minutes prior to commencement.</p>
+          </div>
+
+          <div class="flex gap-10 w-full sm:w-auto justify-between sm:justify-end pt-6 sm:pt-0">
+            <div class="text-center">
+              <div class="w-[140px] border-b border-[#D0D1D2] h-10 mb-2"></div>
+              <span class="text-[12px] text-[#5C5E62]">Candidate Signature</span>
+            </div>
+            <div class="text-center">
+              <div class="w-[150px] border-b border-[#D0D1D2] h-10 mb-2"></div>
+              <span class="text-[12px] text-[#5C5E62]">Controller of Examinations</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+  <script src="/static/functional.js"></script>
+</body>
+</html>

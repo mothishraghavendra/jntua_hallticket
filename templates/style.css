@@ -1,0 +1,312 @@
+ /* Tesla Design System Tokens & Reset */
+    :root {
+      --electric-blue: #3E6AE1;
+      --electric-blue-hover: #3457B1;
+      --pure-white: #FFFFFF;
+      --light-ash: #F4F4F4;
+      --carbon-dark: #171A20;
+      --graphite: #393C41;
+      --pewter: #5C5E62;
+      --silver-fog: #8E8E8E;
+      --cloud-gray: #EEEEEE;
+      --pale-silver: #D0D1D2;
+      --frosted-glass: rgba(255, 255, 255, 0.75);
+      --transition-speed: 0.33s;
+      --transition-curve: cubic-bezier(0.5, 0, 0, 0.75);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      letter-spacing: normal;
+      font-style: normal;
+    }
+
+    body {
+      font-family: "Universal Sans Text", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+      background-color: var(--pure-white);
+      color: var(--graphite);
+      font-size: 14px;
+      font-weight: 400;
+      line-height: 20px;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+
+    h1, h2, .display-title {
+      font-family: "Universal Sans Display", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+      font-weight: 500;
+      color: var(--carbon-dark);
+    }
+
+    /* Frosted Glass Sticky Navigation */
+    .tesla-header {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      height: 56px;
+      background-color: var(--frosted-glass);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      transition: background-color var(--transition-speed) ease;
+    }
+
+    .wordmark {
+      font-size: 14px;
+      font-weight: 500;
+      color: var(--carbon-dark);
+      letter-spacing: 0.35em;
+      user-select: none;
+    }
+
+    /* Form Controls - Flat, 4px radius, zero shadow, 0.33s transition */
+    .tesla-label {
+      display: block;
+      font-size: 14px;
+      font-weight: 500;
+      line-height: 16.8px;
+      color: var(--carbon-dark);
+      margin-bottom: 8px;
+    }
+
+    .tesla-sublabel {
+      font-size: 13px;
+      font-weight: 400;
+      color: var(--pewter);
+    }
+
+    .tesla-input,
+    .tesla-select {
+      width: 100%;
+      height: 40px;
+      padding: 0 14px;
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 400;
+      color: var(--carbon-dark);
+      background-color: var(--light-ash);
+      border: 1px solid transparent;
+      border-radius: 4px;
+      outline: none;
+      transition: background-color var(--transition-speed) ease, border-color var(--transition-speed) ease;
+      appearance: none;
+      -webkit-appearance: none;
+    }
+
+    .tesla-input::placeholder {
+      color: var(--silver-fog);
+    }
+
+    .tesla-input:focus,
+    .tesla-select:focus {
+      background-color: var(--pure-white);
+      border-color: var(--pale-silver);
+    }
+
+    .select-wrapper {
+      position: relative;
+      width: 100%;
+    }
+
+    .select-wrapper::after {
+      content: "";
+      position: absolute;
+      right: 14px;
+      top: 50%;
+      width: 8px;
+      height: 8px;
+      border-right: 1.5px solid var(--pewter);
+      border-bottom: 1.5px solid var(--pewter);
+      transform: translateY(-65%) rotate(45deg);
+      pointer-events: none;
+      transition: border-color var(--transition-speed) ease;
+    }
+
+    /* Buttons - 4px radius, 40px min-height, 0.33s transitions, zero shadows */
+    .btn-primary {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 40px;
+      padding: 4px 24px;
+      font-size: 14px;
+      font-weight: 500;
+      line-height: 16.8px;
+      color: var(--pure-white);
+      background-color: var(--electric-blue);
+      border: 3px solid transparent;
+      border-radius: 4px;
+      cursor: pointer;
+      transition: border-color var(--transition-speed), background-color var(--transition-speed), color var(--transition-speed), opacity var(--transition-speed);
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background-color: var(--electric-blue-hover);
+    }
+
+    .btn-primary:disabled {
+      background-color: var(--light-ash);
+      color: var(--silver-fog);
+      cursor: not-allowed;
+    }
+
+    .btn-secondary {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 40px;
+      padding: 4px 24px;
+      font-size: 14px;
+      font-weight: 500;
+      line-height: 16.8px;
+      color: var(--graphite);
+      background-color: var(--light-ash);
+      border: 1px solid transparent;
+      border-radius: 4px;
+      cursor: pointer;
+      transition: background-color var(--transition-speed), color var(--transition-speed), border-color var(--transition-speed);
+    }
+
+    .btn-secondary:hover {
+      background-color: var(--cloud-gray);
+      color: var(--carbon-dark);
+    }
+
+    .btn-secondary.is-selected {
+      background-color: var(--carbon-dark);
+      color: var(--pure-white);
+    }
+
+    .btn-outline-white {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 40px;
+      padding: 4px 24px;
+      font-size: 14px;
+      font-weight: 500;
+      line-height: 16.8px;
+      color: var(--graphite);
+      background-color: var(--pure-white);
+      border: 1px solid var(--pale-silver);
+      border-radius: 4px;
+      cursor: pointer;
+      transition: background-color var(--transition-speed), color var(--transition-speed), border-color var(--transition-speed);
+    }
+
+    .btn-outline-white:hover {
+      background-color: var(--light-ash);
+      color: var(--carbon-dark);
+    }
+
+    /* Text Link with Tesla underline box-shadow transition */
+    .tesla-link {
+      font-size: 14px;
+      font-weight: 400;
+      color: var(--pewter);
+      background: none;
+      border: none;
+      cursor: pointer;
+      padding: 2px 0;
+      box-shadow: 0 1px 0 0 transparent;
+      transition: box-shadow var(--transition-speed) var(--transition-curve), color var(--transition-speed);
+    }
+
+    .tesla-link:hover {
+      color: var(--carbon-dark);
+      box-shadow: 0 1px 0 0 var(--carbon-dark);
+    }
+
+    /* Subtle inline feedback banner (replaces alert) */
+    .feedback-banner {
+      background-color: var(--light-ash);
+      color: var(--carbon-dark);
+      border-left: 3px solid var(--electric-blue);
+      border-radius: 4px;
+      padding: 12px 16px;
+      font-size: 14px;
+      transition: opacity var(--transition-speed) ease;
+    }
+
+    /* File Upload Drop Area */
+    .upload-zone {
+      background-color: var(--light-ash);
+      border: 1px dashed var(--pale-silver);
+      border-radius: 4px;
+      padding: 20px;
+      cursor: pointer;
+      transition: background-color var(--transition-speed) ease, border-color var(--transition-speed) ease;
+    }
+
+    .upload-zone:hover {
+      background-color: var(--cloud-gray);
+      border-color: var(--pewter);
+    }
+
+    /* View Transitions */
+    .view-section {
+      transition: opacity var(--transition-speed) ease;
+    }
+
+    /* Hall Ticket Document Styling (Flat, gallery precision) */
+    .ticket-sheet {
+      background-color: var(--pure-white);
+      border: 1px solid var(--pale-silver);
+      border-radius: 4px;
+    }
+
+    .ticket-grid-cell {
+      border-bottom: 1px solid var(--cloud-gray);
+      padding: 12px 16px;
+    }
+
+    .ticket-table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+
+    .ticket-table th {
+      text-align: left;
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--pewter);
+      background-color: var(--light-ash);
+      padding: 10px 14px;
+      border-top: 1px solid var(--pale-silver);
+      border-bottom: 1px solid var(--pale-silver);
+    }
+
+    .ticket-table td {
+      font-size: 14px;
+      font-weight: 400;
+      color: var(--carbon-dark);
+      padding: 10px 14px;
+      border-bottom: 1px solid var(--cloud-gray);
+    }
+
+    /* Print Styles */
+    @media print {
+      body {
+        background-color: #FFFFFF !important;
+        color: #171A20 !important;
+      }
+      .no-print {
+        display: none !important;
+      }
+      .print-container {
+        max-width: 100% !important;
+        width: 100% !important;
+        padding: 0 !important;
+        margin: 0 !important;
+      }
+      .ticket-sheet {
+        border: 1px solid #171A20 !important;
+        border-radius: 0 !important;
+      }
+      .ticket-table th {
+        background-color: #F4F4F4 !important;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+      }
+    }
