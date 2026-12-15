@@ -24,7 +24,7 @@ class ExaminationInfo(BaseModel):
 
 
 class SubjectItem(BaseModel):
-    number: int
+    number: int = Field(..., ge=1, le=12)
     name: str = Field(..., min_length=1)
 
 
@@ -49,6 +49,13 @@ class HallTicketPayload(BaseModel):
     student: StudentInfo
     academic: AcademicInfo
     examination: ExaminationInfo
-    subjects: List[SubjectItem] = Field(..., max_length=7)
+    subjects: List[SubjectItem] = Field(..., max_length=12)
     certificate: CertificateInfo
     photo_options: PhotoOptions = Field(default_factory=PhotoOptions)
+
+    @model_validator(mode="after")
+    def validate_unique_subject_numbers(self) -> "HallTicketPayload":
+        numbers = [subject.number for subject in self.subjects]
+        if len(numbers) != len(set(numbers)):
+            raise ValueError("Subject numbers must be unique.")
+        return self

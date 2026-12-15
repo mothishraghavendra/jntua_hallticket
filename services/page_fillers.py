@@ -64,8 +64,9 @@ def fill_page_1(page: pymupdf.Page, payload: HallTicketPayload) -> None:
     if payload.student.regulation:
         _mark_regulation(page, payload.student.regulation)
 
-    for subject, point in zip(payload.subjects, PAGE_1_COORDS.SUBJECTS):
-        label = f"{subject.number}) {format_subject_name(subject.name)}"
+    for subject in payload.subjects:
+        point = PAGE_1_COORDS.SUBJECTS[subject.number - 1]
+        label = f"{subject.number}. {format_subject_name(subject.name)}"
         insert_text(page, label, point, fontsize=10)
 
 
@@ -88,7 +89,8 @@ def _fill_page_3_block(
     insert_text(page, payload.academic.year, coords.YEAR, fontsize=12)
     insert_text(page, payload.academic.semester, coords.SEMESTER, fontsize=12)
 
-    for subject, point in zip(payload.subjects, coords.SUBJECTS):
+    for subject in payload.subjects:
+        point = coords.SUBJECTS[subject.number - 1]
         insert_text(page, format_subject_name(subject.name), point, fontsize=10)
 
     if raw_image_bytes is not None:

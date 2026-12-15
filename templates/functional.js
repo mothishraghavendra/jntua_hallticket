@@ -36,8 +36,8 @@
       const ticketPdfPreview = document.getElementById('ticketPdfPreview');
       const resetFormBtn = document.getElementById('resetFormBtn');
 
-      // The PDF template has seven subject positions.
-      for (let i = 1; i <= 7; i++) {
+      // The PDF template has twelve subject positions.
+      for (let i = 1; i <= 12; i++) {
         const wrapper = document.createElement('div');
         wrapper.className = 'flex items-center gap-3';
 
@@ -170,7 +170,7 @@
         const gender = genderValue.value;
 
         const subjects = [];
-        for (let i = 1; i <= 7; i++) {
+        for (let i = 1; i <= 12; i++) {
           const val = document.getElementById(`subject_${i}`).value.trim();
           if (val) subjects.push({ number: i, name: val });
         }
