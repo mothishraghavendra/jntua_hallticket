@@ -1,10 +1,42 @@
-# Python-generated files
+# Python bytecode and caches
 __pycache__/
 *.py[oc]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.pytype/
+.hypothesis/
+
+# Coverage and test output
+.coverage
+.coverage.*
+htmlcov/
+coverage.xml
+nosetests.xml
+
+# Build and packaging output
 build/
 dist/
 wheels/
-*.egg-info
+*.egg-info/
+pip-wheel-metadata/
 
-# Virtual environments
-.venv
+# Virtual environments and local environment variables
+.venv/
+venv/
+env/
+ENV/
+.env
+.env.*
+!.env.example
+
+# Local runtime and editor temporary files
+*.log
+*.tmp
+*.swp
+*.swo
+
+# Operating system and editor noise
+.DS_Store
+Thumbs.db
+.idea/
