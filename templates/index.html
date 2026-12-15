@@ -10,7 +10,7 @@
 <body>
 
   <!-- Frosted Glass Minimal Sticky Header -->
-  <header class="tesla-header no-print">
+  <header class="tesla-header">
     <div class="max-w-[1383px] mx-auto h-full px-6 md:px-12 flex items-center justify-between">
       <div class="wordmark">EXAMINATION</div>
       <div class="flex items-center gap-6">
@@ -20,7 +20,7 @@
   </header>
 
   <!-- Main Content Container -->
-  <main class="max-w-[840px] mx-auto px-6 py-10 md:py-16 print-container">
+  <main class="max-w-[840px] mx-auto px-6 py-10 md:py-16">
 
     <!-- FORM VIEW -->
     <section id="formView" class="view-section">
@@ -250,131 +250,10 @@
           >
             Generate Hall Ticket
           </button>
+          <p id="downloadStatus" class="text-[13px] text-[#5C5E62]" role="status" aria-live="polite"></p>
         </div>
 
       </form>
-    </section>
-
-    <!-- HALL TICKET PREVIEW VIEW -->
-    <section id="ticketView" class="view-section hidden">
-      <!-- Top Action Controls (Hidden on Print) -->
-      <div class="no-print flex flex-col sm:flex-row items-center justify-between gap-4 mb-8">
-        <div>
-          <h2 class="text-[20px] font-medium text-[#171A20]">Examination Hall Ticket</h2>
-          <p class="text-[14px] text-[#5C5E62]">Review details below before printing or saving as PDF.</p>
-        </div>
-        <div class="flex items-center gap-3 w-full sm:w-auto">
-          <button type="button" id="editDetailsBtn" class="btn-outline-white flex-1 sm:w-[160px]">
-            Edit Details
-          </button>
-          <button type="button" id="printTicketBtn" class="btn-primary flex-1 sm:w-[180px]">
-            Print Hall Ticket
-          </button>
-        </div>
-      </div>
-
-      <iframe
-        id="ticketPdfPreview"
-        class="w-full h-[80vh] min-h-[640px] border border-[#D0D1D2]"
-        title="Generated hall ticket PDF preview"
-      ></iframe>
-
-      <!-- Legacy HTML ticket preview, retained only for reference -->
-      <div class="ticket-sheet p-6 sm:p-10 hidden">
-        <!-- Ticket Header -->
-        <div class="flex flex-col sm:flex-row sm:items-center justify-between pb-6 mb-6 border-b border-[#D0D1D2] gap-4">
-          <div>
-            <div class="wordmark mb-2">EXAMINATION</div>
-            <h1 class="text-[22px] font-medium text-[#171A20]">End Semester Examination Hall Ticket</h1>
-            <p id="ticketSessionText" class="text-[14px] text-[#5C5E62] mt-1"></p>
-          </div>
-          <div class="text-left sm:text-right">
-            <span class="text-[13px] text-[#5C5E62] block">Hall Ticket Number</span>
-            <span id="ticketRollNumber" class="text-[17px] font-medium text-[#171A20]"></span>
-          </div>
-        </div>
-
-        <!-- Candidate Metadata & Optional Photo -->
-        <div class="flex flex-col-reverse sm:flex-row justify-between gap-6 mb-8">
-          <div class="flex-1 grid grid-cols-1 sm:grid-cols-2 gap-x-8 gap-y-4">
-            <div>
-              <span class="text-[13px] text-[#5C5E62] block">Student Name</span>
-              <span id="ticketStudentName" class="text-[15px] font-medium text-[#171A20]"></span>
-            </div>
-            <div>
-              <span class="text-[13px] text-[#5C5E62] block">Father's Name</span>
-              <span id="ticketFatherName" class="text-[15px] font-medium text-[#171A20]"></span>
-            </div>
-            <div class="sm:col-span-2">
-              <span class="text-[13px] text-[#5C5E62] block">Branch</span>
-              <span id="ticketBranch" class="text-[15px] font-medium text-[#171A20]"></span>
-            </div>
-            <div>
-              <span class="text-[13px] text-[#5C5E62] block">Year &amp; Semester</span>
-              <span id="ticketYearSem" class="text-[15px] font-medium text-[#171A20]"></span>
-            </div>
-            <div>
-              <span class="text-[13px] text-[#5C5E62] block">Regulation</span>
-              <span id="ticketRegulation" class="text-[15px] font-medium text-[#171A20]"></span>
-            </div>
-            <div>
-              <span class="text-[13px] text-[#5C5E62] block">Gender</span>
-              <span id="ticketGender" class="text-[15px] font-medium text-[#171A20]"></span>
-            </div>
-            <div>
-              <span class="text-[13px] text-[#5C5E62] block">Examination Type</span>
-              <span id="ticketExamType" class="text-[15px] font-medium text-[#171A20]"></span>
-            </div>
-          </div>
-
-          <!-- Candidate Photo Frame (Only shown when Yes + Photo selected) -->
-          <div id="ticketPhotoBox" class="hidden shrink-0 self-start">
-            <div class="w-[120px] h-[144px] border border-[#D0D1D2] rounded-[4px] overflow-hidden bg-[#F4F4F4]">
-              <img id="ticketPhotoImg" alt="Candidate Photograph" class="w-full h-full object-cover" />
-            </div>
-            <span class="text-[12px] text-[#5C5E62] block text-center mt-1">Candidate Photo</span>
-          </div>
-        </div>
-
-        <!-- Registered Subjects Table -->
-        <div class="mb-10">
-          <h3 class="text-[15px] font-medium text-[#171A20] mb-3">Registered Subjects</h3>
-          <table class="ticket-table">
-            <thead>
-              <tr>
-                <th class="w-[64px]">S. No.</th>
-                <th>Subject Name</th>
-                <th class="w-[160px]">Date &amp; Session</th>
-                <th class="w-[160px]">Invigilator Signature</th>
-              </tr>
-            </thead>
-            <tbody id="ticketSubjectsBody">
-              <!-- Populated dynamically -->
-            </tbody>
-          </table>
-        </div>
-
-        <!-- Instructions & Signatures -->
-        <div class="pt-4 border-t border-[#EEEEEE] flex flex-col sm:flex-row justify-between items-start sm:items-end gap-8">
-          <div class="text-[12px] text-[#5C5E62] max-w-[440px] space-y-1">
-            <p class="font-medium text-[#171A20]">Instructions to Candidate</p>
-            <p>1. Candidate must present this Hall Ticket along with a valid college identity card.</p>
-            <p>2. Electronic devices, smartwatches, and programmable calculators are prohibited.</p>
-            <p>3. Report to the examination hall at least 20 minutes prior to commencement.</p>
-          </div>
-
-          <div class="flex gap-10 w-full sm:w-auto justify-between sm:justify-end pt-6 sm:pt-0">
-            <div class="text-center">
-              <div class="w-[140px] border-b border-[#D0D1D2] h-10 mb-2"></div>
-              <span class="text-[12px] text-[#5C5E62]">Candidate Signature</span>
-            </div>
-            <div class="text-center">
-              <div class="w-[150px] border-b border-[#D0D1D2] h-10 mb-2"></div>
-              <span class="text-[12px] text-[#5C5E62]">Controller of Examinations</span>
-            </div>
-          </div>
-        </div>
-      </div>
     </section>
 
   </main>

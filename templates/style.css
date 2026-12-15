@@ -178,28 +178,6 @@
       color: var(--pure-white);
     }
 
-    .btn-outline-white {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      min-height: 40px;
-      padding: 4px 24px;
-      font-size: 14px;
-      font-weight: 500;
-      line-height: 16.8px;
-      color: var(--graphite);
-      background-color: var(--pure-white);
-      border: 1px solid var(--pale-silver);
-      border-radius: 4px;
-      cursor: pointer;
-      transition: background-color var(--transition-speed), color var(--transition-speed), border-color var(--transition-speed);
-    }
-
-    .btn-outline-white:hover {
-      background-color: var(--light-ash);
-      color: var(--carbon-dark);
-    }
-
     /* Text Link with Tesla underline box-shadow transition */
     .tesla-link {
       font-size: 14px;
@@ -254,66 +232,4 @@
     /* View Transitions */
     .view-section {
       transition: opacity var(--transition-speed) ease;
-    }
-
-    /* Hall Ticket Document Styling (Flat, gallery precision) */
-    .ticket-sheet {
-      background-color: var(--pure-white);
-      border: 1px solid var(--pale-silver);
-      border-radius: 4px;
-    }
-
-    .ticket-grid-cell {
-      border-bottom: 1px solid var(--cloud-gray);
-      padding: 12px 16px;
-    }
-
-    .ticket-table {
-      width: 100%;
-      border-collapse: collapse;
-    }
-
-    .ticket-table th {
-      text-align: left;
-      font-size: 13px;
-      font-weight: 500;
-      color: var(--pewter);
-      background-color: var(--light-ash);
-      padding: 10px 14px;
-      border-top: 1px solid var(--pale-silver);
-      border-bottom: 1px solid var(--pale-silver);
-    }
-
-    .ticket-table td {
-      font-size: 14px;
-      font-weight: 400;
-      color: var(--carbon-dark);
-      padding: 10px 14px;
-      border-bottom: 1px solid var(--cloud-gray);
-    }
-
-    /* Print Styles */
-    @media print {
-      body {
-        background-color: #FFFFFF !important;
-        color: #171A20 !important;
-      }
-      .no-print {
-        display: none !important;
-      }
-      .print-container {
-        max-width: 100% !important;
-        width: 100% !important;
-        padding: 0 !important;
-        margin: 0 !important;
-      }
-      .ticket-sheet {
-        border: 1px solid #171A20 !important;
-        border-radius: 0 !important;
-      }
-      .ticket-table th {
-        background-color: #F4F4F4 !important;
-        -webkit-print-color-adjust: exact;
-        print-color-adjust: exact;
-      }
     }

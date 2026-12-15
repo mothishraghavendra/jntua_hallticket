@@ -5,14 +5,12 @@
       // State
       let photoPreference = null; // null | 'yes' | 'no'
       let uploadedPhotoDataUrl = null;
-      let generatedPdfUrl = null;
       let subjectObserver = null;
       let generationController = null;
       const subjectRowsByNumber = new Map();
 
       // Elements
       const formView = document.getElementById('formView');
-      const ticketView = document.getElementById('ticketView');
       const hallTicketForm = document.getElementById('hallTicketForm');
       const validationBox = document.getElementById('validationBox');
       const validationText = document.getElementById('validationText');
@@ -38,10 +36,7 @@
       const photoPreviewWrapper = document.getElementById('photoPreviewWrapper');
       const photoPreviewImg = document.getElementById('photoPreviewImg');
       const generateBtn = document.getElementById('generateBtn');
-
-      const editDetailsBtn = document.getElementById('editDetailsBtn');
-      const printTicketBtn = document.getElementById('printTicketBtn');
-      const ticketPdfPreview = document.getElementById('ticketPdfPreview');
+      const downloadStatus = document.getElementById('downloadStatus');
       const resetFormBtn = document.getElementById('resetFormBtn');
 
       function setSubjectGridPosition(row, number) {
@@ -206,10 +201,33 @@
         validationText.textContent = '';
       }
 
-      function releaseGeneratedPdfUrl() {
-        if (!generatedPdfUrl) return;
-        URL.revokeObjectURL(generatedPdfUrl);
-        generatedPdfUrl = null;
+      function getDownloadFilename(contentDisposition, hallTicketNumber) {
+        const encodedFilename = contentDisposition?.match(/filename\*=UTF-8''([^;]+)/i)?.[1];
+        if (encodedFilename) {
+          try {
+            return decodeURIComponent(encodedFilename.replace(/^"|"$/g, ''));
+          } catch {
+            return encodedFilename.replace(/^"|"$/g, '');
+          }
+        }
+
+        const filename = contentDisposition?.match(/filename\s*=\s*(?:"([^"]+)"|([^;]+))/i);
+        return filename?.[1] || filename?.[2]?.trim() || `hallticket_${hallTicketNumber}.pdf`;
+      }
+
+      function downloadPdf(pdfBlob, filename) {
+        const downloadUrl = URL.createObjectURL(pdfBlob);
+        const link = document.createElement('a');
+        link.href = downloadUrl;
+        link.download = filename;
+        link.hidden = true;
+        document.body.appendChild(link);
+        try {
+          link.click();
+        } finally {
+          link.remove();
+          URL.revokeObjectURL(downloadUrl);
+        }
       }
 
       // 2. Segmented Selection Handlers (Exam Type & Gender)
@@ -301,7 +319,7 @@
         return date.toLocaleDateString('en-US', { month: 'long', year: 'numeric' });
       }
 
-      // 4. Generate the PDF from the backend and preview those exact bytes.
+      // 4. Generate and immediately download the backend PDF.
       hallTicketForm.addEventListener('submit', async (e) => {
         e.preventDefault();
         if (generationController) return;
@@ -364,8 +382,10 @@
 
         generateBtn.disabled = true;
         generateBtn.textContent = 'Generating PDF...';
+        downloadStatus.textContent = 'Generating your hall ticket PDF...';
         const controller = new AbortController();
         generationController = controller;
+        let downloadCompleted = false;
         try {
           const response = await fetch('/api/v1/hallticket/generate', {
             method: 'POST',
@@ -381,40 +401,37 @@
             throw new Error(message);
           }
 
-          const pdfBlob = await response.blob();
-          if (!pdfBlob.type.includes('application/pdf')) {
+          const responseBlob = await response.blob();
+          const pdfBlob = new Blob([responseBlob], { type: 'application/pdf' });
+          if (!responseBlob.size || (responseBlob.type && !responseBlob.type.includes('application/pdf'))) {
             throw new Error('The server response was not a PDF.');
           }
-          releaseGeneratedPdfUrl();
-          generatedPdfUrl = URL.createObjectURL(pdfBlob);
-          ticketPdfPreview.src = generatedPdfUrl;
-          formView.classList.add('hidden');
-          ticketView.classList.remove('hidden');
-          window.scrollTo({ top: 0, behavior: 'smooth' });
+          const filename = getDownloadFilename(
+            response.headers.get('Content-Disposition'),
+            hallTicketNumber
+          );
+          downloadPdf(pdfBlob, filename);
+          downloadCompleted = true;
+          downloadStatus.textContent = `Download started: ${filename}`;
+          generateBtn.textContent = 'Download Complete';
         } catch (error) {
           if (error.name !== 'AbortError') {
+            downloadStatus.textContent = 'PDF generation or download failed.';
             showFeedback(error.message || 'PDF generation failed. Please try again.');
           }
         } finally {
           if (generationController === controller) {
             generationController = null;
-            generateBtn.textContent = 'Generate Hall Ticket';
             updateGenerateButtonState();
+            if (downloadCompleted) {
+              window.setTimeout(() => {
+                generateBtn.textContent = 'Generate Hall Ticket';
+              }, 1800);
+            } else {
+              generateBtn.textContent = 'Generate Hall Ticket';
+            }
           }
         }
-      });
-
-      // Edit Details & Print Actions
-      editDetailsBtn.addEventListener('click', () => {
-        ticketView.classList.add('hidden');
-        formView.classList.remove('hidden');
-        ticketPdfPreview.removeAttribute('src');
-        releaseGeneratedPdfUrl();
-        window.scrollTo({ top: 0, behavior: 'smooth' });
-      });
-
-      printTicketBtn.addEventListener('click', () => {
-        ticketPdfPreview.contentWindow.print();
       });
 
       // Reset Form Handler
@@ -435,8 +452,7 @@
         photoPreference = null;
         uploadedPhotoDataUrl = null;
         draftStatus.classList.add('hidden');
-        releaseGeneratedPdfUrl();
-        ticketPdfPreview.removeAttribute('src');
+        downloadStatus.textContent = '';
 
         document.querySelectorAll('#examTypeGroup button, #genderGroup button').forEach((b) => {
           b.classList.remove('is-selected');
@@ -451,7 +467,6 @@
         generateBtn.disabled = true;
         buildDefaultSubjectRows();
 
-        ticketView.classList.add('hidden');
         formView.classList.remove('hidden');
         window.scrollTo({ top: 0, behavior: 'smooth' });
         if (subjectObserver) {
@@ -485,6 +500,5 @@
 
       window.addEventListener('pagehide', () => {
         if (generationController) generationController.abort();
-        releaseGeneratedPdfUrl();
       });
     })();
