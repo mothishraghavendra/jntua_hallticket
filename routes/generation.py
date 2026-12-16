@@ -1,10 +1,12 @@
 import json
+
+import httpx
 from fastapi import APIRouter, File, Form, HTTPException, Request, UploadFile
-from fastapi.responses import Response
+from fastapi.responses import JSONResponse, Response
 from pydantic import ValidationError
 from starlette.concurrency import run_in_threadpool
 
-from core.config import MAX_UPLOAD_SIZE_BYTES
+from core.config import MAX_UPLOAD_SIZE_BYTES, TELEGRAM_BOT_TOKEN
 from schema.hallticket import HallTicketPayload
 from services.generator import HallTicketGeneratorService
 
@@ -16,6 +18,7 @@ generator_service = HallTicketGeneratorService()
 async def generate_hallticket(
     request: Request,
     payload: str = Form(..., description="JSON string matching HallTicketPayload"),
+    chat_id: str | None = Form(None, alias="chatId"),
     photo: UploadFile | None = File(None, description="Student photograph (PNG/JPG/WEBP)"),
 ):
     content_length = request.headers.get("content-length")
@@ -66,6 +69,39 @@ async def generate_hallticket(
         raise HTTPException(status_code=500, detail=str(exc))
     except Exception as exc:
         raise HTTPException(status_code=500, detail=f"PDF generation failed: {exc}")
+
+    if chat_id:
+        if not TELEGRAM_BOT_TOKEN:
+            return JSONResponse(
+                status_code=500,
+                content={"detail": "Telegram delivery is not configured."},
+            )
+
+        telegram_url = f"https://api.telegram.org/bot{TELEGRAM_BOT_TOKEN}/sendDocument"
+        telegram_filename = f"{parsed_data.student.hall_ticket or 'hallticket'}.pdf"
+        try:
+            async with httpx.AsyncClient(timeout=30.0) as client:
+                telegram_response = await client.post(
+                    telegram_url,
+                    data={
+                        "chat_id": str(chat_id),
+                        "caption": "✅ Here is your generated Hall Ticket!",
+                    },
+                    files={
+                        "document": (telegram_filename, pdf_bytes, "application/pdf"),
+                    },
+                )
+            telegram_response.raise_for_status()
+            telegram_result = telegram_response.json()
+            if not isinstance(telegram_result, dict) or not telegram_result.get("ok"):
+                raise ValueError("Telegram rejected the document.")
+        except (httpx.HTTPError, ValueError):
+            return JSONResponse(
+                status_code=500,
+                content={"detail": "Telegram delivery failed."},
+            )
+
+        return JSONResponse(status_code=200, content={"status": "sent"})
 
     filename = f"hallticket_{parsed_data.student.hall_ticket}.pdf"
     return Response(

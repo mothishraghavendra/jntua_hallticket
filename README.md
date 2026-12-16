@@ -18,6 +18,16 @@ Designed exclusively around the official **JNTUA CEA** hall ticket layout and in
 * **Stateless In-Memory Generation:** Processes images and PDFs directly in memory via PyMuPDF and Pillow—requiring no database or persistent server storage.
 * **Modular FastAPI Architecture:** Separates configuration, coordinate definitions, Pydantic validation schemas, processing services, and API routes.
 
+## Telegram Mini App
+
+The form sends generated hall tickets to the Telegram user's chat when opened as a Telegram Mini App. Configure the bot token in the server environment before starting the application:
+
+```bash
+export TELEGRAM_BOT_TOKEN="your-bot-token"
+```
+
+Without a Telegram user context, the application continues to return and download the generated PDF in the browser as before.
+
 ---
 
 ## Project Structure

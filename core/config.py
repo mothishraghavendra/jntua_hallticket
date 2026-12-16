@@ -1,3 +1,4 @@
+import os
 from pathlib import Path
 
 BASE_DIR = Path(__file__).resolve().parent.parent
@@ -10,3 +11,4 @@ WHITE_BACKGROUND: bool = True
 IMAGE_RENDER_SCALE: int = 4
 MAX_UPLOAD_SIZE_BYTES: int = 5 * 1024 * 1024
 MAX_IMAGE_PIXELS: int = 80_000_000
+TELEGRAM_BOT_TOKEN = os.getenv("TELEGRAM_BOT_TOKEN")

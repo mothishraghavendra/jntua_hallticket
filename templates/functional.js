@@ -2,6 +2,8 @@
   const DRAFT_KEY = 'hallticket_draft_v1';
   let saveTimer;
 
+  window.addEventListener('load', () => window.Telegram?.WebApp?.ready());
+
       // State
       let photoPreference = null; // null | 'yes' | 'no'
       let uploadedPhotoDataUrl = null;
@@ -376,6 +378,8 @@
         };
         const formData = new FormData();
         formData.append('payload', JSON.stringify(payload));
+        const chatId = window.Telegram?.WebApp?.initDataUnsafe?.user?.id;
+        if (chatId) formData.append('chatId', String(chatId));
         if (photoPreference === 'yes' && photoFileInput.files[0]) {
           formData.append('photo', photoFileInput.files[0]);
         }
@@ -399,6 +403,12 @@
               ? details.map((issue) => `${issue.loc?.at(-1) || 'Form'}: ${issue.msg}`).join(' ')
               : details || 'PDF generation failed.';
             throw new Error(message);
+          }
+
+          if (chatId) {
+            await response.json();
+            window.Telegram.WebApp.close();
+            return;
           }
 
           const responseBlob = await response.blob();
